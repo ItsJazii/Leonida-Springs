@@ -1,0 +1,39 @@
+# dependencies, builds, captures
+node_modules/
+dist/
+leonida/shots/
+__pycache__/
+*.pyc
+*.log
+test-results/
+
+# local only: the reference footage, working notes and raw downloads, the first prototype
+*.mp4
+/artifacts/
+/game/
+/.tripo/
+/tripo-out/
+.env*
+.vercel/
+
+# files in public/ that the game does not load (check with: cd leonida && node tools/assets.mjs)
+# - the Blender-built tree models and their impostor pictures: trees are grown in the browser now (src/world/treegen.js)
+leonida/public/models/trees/
+leonida/public/tex/veg/*.png
+!leonida/public/tex/veg/a_*.png
+leonida/public/tex/veg/a_fern_n.png
+leonida/public/tex/veg/a_grass_n.png
+leonida/public/tex/veg/a_lilypad_n.png
+leonida/public/tex/veg/a_marsh_n.png
+leonida/public/tex/veg/a_pickerel_n.png
+# - texture maps that are not used
+leonida/public/tex/*_rough.jpg
+leonida/public/tex/ganges_river_pebbles_*
+leonida/public/tex/river_small_rocks_*
+leonida/public/tex/weathered_planks_*
+leonida/public/tex/bark_brown_02_nor_gl.jpg
+leonida/public/tex/bark_willow_nor_gl.jpg
+leonida/public/tex/forrest_ground_01_nor_gl.jpg
+leonida/public/tex/forrest_sand_01_nor_gl.jpg
+leonida/public/tex/leafy_grass_nor_gl.jpg
+leonida/public/tex/palm_tree_bark_nor_gl.jpg

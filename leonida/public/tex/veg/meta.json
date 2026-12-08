@@ -1,0 +1,218 @@
+{
+ "aquatic": {
+  "w": 512,
+  "h": 305,
+  "aspect": 1.6787
+ },
+ "cypress_a": {
+  "w": 503,
+  "h": 1024,
+  "aspect": 0.4912,
+  "height": 25.573
+ },
+ "cypress_b": {
+  "w": 311,
+  "h": 1024,
+  "aspect": 0.3037,
+  "height": 28.257
+ },
+ "cypress_c": {
+  "w": 656,
+  "h": 1024,
+  "aspect": 0.6406,
+  "height": 20.168
+ },
+ "cypress_spray": {
+  "w": 512,
+  "h": 494,
+  "aspect": 1.0364
+ },
+ "fern": {
+  "w": 512,
+  "h": 392,
+  "aspect": 1.3061
+ },
+ "forestwall_a": {
+  "w": 2048,
+  "h": 598,
+  "aspect": 3.4247
+ },
+ "forestwall_b": {
+  "w": 2048,
+  "h": 542,
+  "aspect": 3.7786
+ },
+ "grass_tuft": {
+  "w": 454,
+  "h": 512,
+  "aspect": 0.8867
+ },
+ "laurel_a": {
+  "w": 736,
+  "h": 1024,
+  "aspect": 0.7188,
+  "height": 17.175
+ },
+ "laurel_b": {
+  "w": 605,
+  "h": 1024,
+  "aspect": 0.5908,
+  "height": 20.098
+ },
+ "moss_strand": {
+  "w": 212,
+  "h": 512,
+  "aspect": 0.4141
+ },
+ "oak_a": {
+  "w": 1024,
+  "h": 674,
+  "aspect": 1.5193,
+  "height": 19.401
+ },
+ "oak_b": {
+  "w": 1024,
+  "h": 853,
+  "aspect": 1.2005,
+  "height": 19.015
+ },
+ "oak_branch": {
+  "w": 504,
+  "h": 512,
+  "aspect": 0.9844
+ },
+ "palm_a": {
+  "w": 459,
+  "h": 1024,
+  "aspect": 0.4482,
+  "height": 12.092
+ },
+ "palm_b": {
+  "w": 557,
+  "h": 1024,
+  "aspect": 0.5439,
+  "height": 9.564
+ },
+ "palm_c": {
+  "w": 378,
+  "h": 1024,
+  "aspect": 0.3691,
+  "height": 14.281
+ },
+ "palm_frond": {
+  "w": 510,
+  "h": 512,
+  "aspect": 0.9961
+ },
+ "palmetto": {
+  "w": 1024,
+  "h": 814,
+  "aspect": 1.258
+ },
+ "reeds": {
+  "w": 332,
+  "h": 512,
+  "aspect": 0.6484
+ },
+ "understory": {
+  "w": 1024,
+  "h": 469,
+  "aspect": 2.1834
+ },
+ "oak_c": {
+  "w": 1024,
+  "h": 598,
+  "aspect": 1.7124,
+  "height": 16.792
+ },
+ "pine_a": {
+  "w": 511,
+  "h": 1024,
+  "aspect": 0.499,
+  "height": 27.455
+ },
+ "pine_b": {
+  "w": 593,
+  "h": 1024,
+  "aspect": 0.5791,
+  "height": 23.265
+ },
+ "myrtle_a": {
+  "w": 1024,
+  "h": 869,
+  "aspect": 1.1784,
+  "height": 2.812
+ },
+ "palmetto_a": {
+  "w": 1024,
+  "h": 503,
+  "aspect": 2.0358,
+  "height": 1.236
+ },
+ "snag_a": {
+  "w": 120,
+  "h": 1024,
+  "aspect": 0.1172,
+  "height": 10.692
+ },
+ "wall_a": {
+  "w": 2048,
+  "h": 789,
+  "aspect": 2.5957,
+  "height": 24.013
+ },
+ "wall_b": {
+  "w": 2048,
+  "h": 1004,
+  "aspect": 2.0398,
+  "height": 30.973
+ },
+ "wall_c": {
+  "w": 2048,
+  "h": 1083,
+  "aspect": 1.891,
+  "height": 31.536
+ },
+ "oak_d": {
+  "w": 1024,
+  "h": 469,
+  "aspect": 2.1834,
+  "height": 15.01
+ },
+ "oak_e": {
+  "w": 1024,
+  "h": 502,
+  "aspect": 2.0398,
+  "height": 15.592
+ },
+ "laurel_c": {
+  "w": 575,
+  "h": 1024,
+  "aspect": 0.5615,
+  "height": 23.533
+ },
+ "laurel_d": {
+  "w": 919,
+  "h": 1024,
+  "aspect": 0.8975,
+  "height": 14.175
+ },
+ "cypress_d": {
+  "w": 554,
+  "h": 1024,
+  "aspect": 0.541,
+  "height": 23.403
+ },
+ "palm_d": {
+  "w": 333,
+  "h": 1024,
+  "aspect": 0.3252,
+  "height": 16.21
+ },
+ "pine_c": {
+  "w": 607,
+  "h": 1024,
+  "aspect": 0.5928,
+  "height": 24.381
+ }
+}
