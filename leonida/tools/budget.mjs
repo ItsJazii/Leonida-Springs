@@ -4,7 +4,7 @@ const [x, z, yaw] = (process.argv[2] || '58 168 0').split(' ').map(Number), cam 
 const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo && window.__game.time, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded && window.__game.time, null, { timeout: 180000 });
 await p.waitForTimeout(2500);
 const out = await p.evaluate(([x, z, yaw, cam]) => { const g = window.__game; g.state.frozen = true; g.goTo({ x, z, yaw, speed: 0, cam: { yawOff: cam[0], pitch: cam[1], dist: cam[2] } }); g.warp(1); g.warp(0.0001);
   const kind = (o) => { for (let q = o; q; q = q.parent) { const n = q.name || ''; if (n === 'tree3d') return 'trees 3D'; if (n.startsWith('veg')) return 'tree impostors'; if (n === 'terrain' || n === 'skirt') return 'terrain';

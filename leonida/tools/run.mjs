@@ -12,7 +12,7 @@ const p = await b.newPage({ viewport: { width: W, height: H } }); const errs = [
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
 p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
 await p.goto('http://127.0.0.1:5210/?demo', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 120000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 120000 });
 await p.waitForTimeout(2500);
 // restart the run from a known zero, then step the sim deterministically
 await p.evaluate(() => { const g = window.__game; g.state.frozen = true; window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyR' })); });

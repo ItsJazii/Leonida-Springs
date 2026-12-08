@@ -9,7 +9,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
 await p.goto('http://127.0.0.1:5210/?demo', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 120000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 120000 });
 await p.waitForTimeout(2500);
 await p.evaluate(() => { const g = window.__game; g.state.frozen = true; g.input.onKey('KeyR'); g.input.onKey('KeyT'); window.__base = JSON.parse(JSON.stringify(g.look)); window.__fog0 = g.scene.fog.color.clone(); });
 const acc = variants.map(() => ({ n: 0, p: [0, 0, 0, 0, 0, 0, 0], rgb: [0, 0, 0], sat: 0, band: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]] }));

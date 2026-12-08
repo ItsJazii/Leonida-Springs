@@ -22,18 +22,13 @@ body.playing #card { opacity: 0; } body.playing #card .in { pointer-events: none
 #tip { position: fixed; right: 1vw; bottom: 2.6vh; font: 500 .78vw "Segoe UI", sans-serif; color: rgba(255,255,255,.7); text-shadow: 0 1px 3px #000; pointer-events: none; opacity: 0; transition: opacity .6s; }
 body.playing #tip { opacity: 1; } body.clean #tip { opacity: 0; }`;
 
-function bakeMap(ppm) {
+/** the minimap picture. Its pixels are computed by scatter.js in a background worker; the canvas is filled in when they arrive (long before the first frame) */
+function bakeMap(ppm, job) {
   const w = Math.ceil((WORLD.maxX - WORLD.minX) * ppm), h = Math.ceil((WORLD.maxZ - WORLD.minZ) * ppm);
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const wx = WORLD.minX + x / ppm, wz = WORLD.minZ + y / ppm, s = waterSDF(wx, wz), i = (y * w + x) * 4;
-    if (s < 0) { const k = Math.min(1, -s / 10); d[i] = 40 - k * 14; d[i + 1] = 150 - k * 22; d[i + 2] = 158 - k * 10; }
-    else { const l = lawnMask(wx, wz), k = Math.min(1, s / 30); d[i] = 86 + l * 30 - k * 18; d[i + 1] = 156 + l * 14 - k * 22; d[i + 2] = 112 - l * 14 - k * 18; }
-    d[i + 3] = 255;
-  }
-  g.putImageData(im, 0, 0);
-  g.fillStyle = 'rgba(214,206,186,.85)';
-  for (const p of PLACES.pavilions) g.fillRect((p.x - 8 - WORLD.minX) * ppm, (p.z - 4 - WORLD.minZ) * ppm, 16 * ppm, 9 * ppm);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  job.then((px) => { g.putImageData(new ImageData(px, w, h), 0, 0);
+    g.fillStyle = 'rgba(214,206,186,.85)';
+    for (const p of PLACES.pavilions) g.fillRect((p.x - 8 - WORLD.minX) * ppm, (p.z - 4 - WORLD.minZ) * ppm, 16 * ppm, 9 * ppm); });
   return c;
 }
 
@@ -48,7 +43,7 @@ export async function install(G) {
     <div id="tip">T reference run &nbsp; R restart &nbsp; M mute &nbsp; H hide tips</div>`;
   if (shoot) document.body.classList.add('playing', 'clean');
   const cv = ui.querySelector('#map canvas'), W = 524, H = 292; cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const PPM = 1.5, map = bakeMap(PPM), snd = G.sound = new Sound(G);
+  const PPM = 1.5, map = bakeMap(PPM, G.jobs.map), snd = G.sound = new Sound(G);
   let demoT = -1, muted = false;
   // The first 100 s of the reference run are locked to the video's timeline, matched frame by frame against "new refrence.mp4":
   // [second, metres past the pavilion bridge, camera yaw offset, pitch deg, distance, look-at lift]. After the last row the run continues on REF_RUN (refrun.js): the reference's own track and camera bearings.

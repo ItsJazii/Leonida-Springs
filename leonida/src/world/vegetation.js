@@ -2,7 +2,7 @@
 // Every tree / shrub is placed here once and drawn far away as a sun-lit impostor (rendered in Blender from the very same 3D model,
 // tools/bl/trees.py). flora.js swaps the impostor for the real 3D model when the boat gets close.
 import * as THREE from 'three';
-import { waterSDF, terrainHeight, lawnMask, PLACES, WORLD, ISLES, rng, fbm, sstep, runZ, runT, runInv, preT, preInv, farFromWater, hutSpots } from './layout.js';
+import { waterSDF, terrainHeight, lawnMask, PLACES, WORLD, ISLES, rng, fbm, sstep, runZ, runT, runInv, preT, preInv, farFromWater, hutSpots, zoneOf } from './layout.js';
 import { loadTex } from './terrain.js';
 import { buildCanopy } from './canopy.js';
 import { SPECIES, ALT, LEAF, BARK, growTree, bakeImpostor, isSmall } from './treegen.js';
@@ -159,28 +159,7 @@ const MIX = {      // (several models per species, so the same tree does not kee
   marsh: [['palm_a', 3], ['palm_b', 2.5], ['palm_d', 1], ['pine_b', 2], ['pine_c', 1], ['pine_a', 1], ['oak_a', 0.6], ['oak_e', 0.6]],
   back: [['laurel_a', 3], ['laurel_b', 3], ['laurel_c', 3], ['oak_a', 1.5], ['oak_b', 1.5], ['oak_d', 1], ['pine_a', 1.5], ['palm_c', 1.2], ['cypress_a', 1]],
 };
-export function zoneOf(x, z) {
-  if (lawnMask(x, z) > 0.25) return 'park';
-  for (let i = 0; i < ISLES.length; i++) { const s = ISLES[i]; if (Math.hypot(x - s[0], z - s[1]) < s[2] + 6) return i ? 'swamp' : 'pines'; }   // pine island; mossy tree islands
-  if (z > 925) return 'marsh';                                           // road bridge, open marsh river, power line
-  if (z > 300) {                                                         // the river running south
-    if (z < 380 && x > -10) return 'pines';                              // scattered trees and savanna behind the lawn bank
-    if (z > 436 && z < 524 && x > -8) return 'swamp';                    // the stilt gazebo stands among mossy cypress
-    if (z > 640 && z < 840) return x > -40 ? 'swamp' : 'mixed';          // wide reach with tree islands; mossy cypress point on the left
-    return 'forest';                                                     // tree-walled channel
-  }
-  const q = preInv(x, z);
-  if (q[0] < 14 && q[1] < 60) {                                          // the stretch before the cove mouth, in its own (v1) frame
-    if (q[0] < -118 && q[1] < 40) return q[1] < -50 ? 'oakrun' : q[0] > -142 ? 'cove' : 'mixed';     // oak run, the flats, oaks along the algae channel
-    if (q[1] > -34 && q[1] <= 26) return q[1] > 4 - (q[0] + 60) * 0.12 ? 'forest' : 'cove';              // the cove: herb bank on its left, oaks on its right
-    return q[1] > 26 ? 'cove' : 'forest';
-  }
-  if (x < -112) return z > 200 ? 'pines' : 'mixed';                      // west bank of the long reach; savanna at the far end of the basin
-  if (z > 205 && x < -20) return 'pines';                                // south shore of the basin
-  if (x > 28 && z > 150) return 'park';                                  // palm grove along the lagoon's south shore, the palm point
-  if (x > 40) return z < 36 && x < 112 ? 'cove' : 'park';                // low grassy point by the cove mouth; palm grove behind the cabins
-  return 'forest';                                                       // the island
-}
+export { zoneOf };      // (lives in layout.js)
 
 export async function install(G) {
   SKY = G.sky;

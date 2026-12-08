@@ -9,7 +9,7 @@ p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 2
 p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message.slice(0, 300)));
 p.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
 await p.goto('http://127.0.0.1:5210/', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 120000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 120000 });
 await p.waitForTimeout(1500);
 await p.screenshot({ path: 'shots/play/00_title.png' });
 const info = () => p.evaluate(() => window.__game.info());

@@ -5,10 +5,11 @@ import { PLACES, terrainHeight, waterSDF, rng, SOLIDS, preT, shore, hutSpots } f
 import { loadTex } from './terrain.js';
 import { Timber, WOOD, PALE, DARK } from './timber.js';
 import { loadProp } from './props.js';
+import { glb } from './preload.js';
 
 export async function install(G) {
   const L = new GLTFLoader(), root = new THREE.Group(); root.name = 'structures'; G.scene.add(root);
-  const [cabin, tower, gazebo, heron, rock] = await Promise.all(['lakeside-cabin', 'gondola-tower', 'boardwalk-gazebo', 'great-blue-heron', 'limestone-rock'].map((n) => L.loadAsync(`/models/${n}.glb`)));
+  const [cabin, tower, gazebo, heron, rock] = await Promise.all(['lakeside-cabin', 'gondola-tower', 'boardwalk-gazebo', 'great-blue-heron', 'limestone-rock'].map((n) => glb(`/models/${n}.glb`)));
   const prep = (obj, axis, size, tint) => {
     const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
     obj.scale.multiplyScalar(size / s[axis]); obj.updateMatrixWorld(true);
@@ -56,7 +57,7 @@ export async function install(G) {
         const s = pPier.make({ x: sl + 0.15, y: H, z: 2.3 }); s.position.set(x, y - 0.7 * H, z); s.rotation.y = ry; root.add(s); } };
     const g = PLACES.gazebo; walk(g.x - 5.5, g.z - 4, g.x - 17, g.z - 12); walk(g.x - 17, g.z - 12, g.x - 60, g.z + 20); }
   // --- thatched huts on docks along the lagoon's south-east shore, with moored skiffs ---
-  const skiff = await L.loadAsync('/models/boat-hull.glb').then((g) => prep(g.scene, 'x', 5.2)).catch(() => null);
+  const skiff = await glb('/models/boat-hull.glb').then((g) => prep(g.scene, 'x', 5.2)).catch(() => null);
   G.skiff = skiff;
   for (let i = 0; i < 6; i++) {                                  // along the south-east shore, between the cabins and the tower
     const a = (30 + i * 11) * Math.PI / 180, dx = Math.cos(a), dz = Math.sin(a), s0 = shore(112, 92, dx, dz), x = s0[0] - dx * 5, z = s0[1] - dz * 5;

@@ -6,7 +6,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1600, height: 900 } }); const errs = [];
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 160))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); });
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 180000 });
 await p.evaluate(() => window.__game.ready);
 for (const [name, [x, z, yaw]] of Object.entries(SPOTS)) {
   await p.evaluate((o) => { const g = window.__game; g.state.frozen = false; g.goTo(o); g.boat.hold = 3; }, { x, z, yaw, speed: 3, cam: { yawOff: 0.2, pitch: 0.3, dist: 8.5 } });

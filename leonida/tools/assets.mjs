@@ -10,7 +10,7 @@ const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const see
 p.on('response', (r) => { const u = new URL(r.url()); if (u.origin === base) { seen.add(decodeURIComponent(u.pathname)); if (r.status() >= 400) failed.push(r.status() + ' ' + u.pathname); } });
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
 await p.goto(base + '/?demo', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo && window.__game.time, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded && window.__game.time, null, { timeout: 180000 });
 await p.waitForTimeout(2500);
 await p.mouse.click(640, 360); await p.keyboard.press('KeyW'); await p.waitForTimeout(1500);                 // a real gesture: starts the game and the sound
 await p.evaluate(async () => { const g = window.__game; await g.sound?.start?.(); g.state.frozen = true; g.input.onKey('KeyR'); g.input.onKey('KeyT');

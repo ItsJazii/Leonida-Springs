@@ -67,7 +67,7 @@ export class Pipeline {
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NoToneMapping;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;      // (three r184 turns PCFSoft into this on the first frame anyway; asking for it up front lets the shaders compiled ahead of time be the ones that are used)
     r.info.autoReset = false;
     r.autoClear = true;
     this.msaa = msaa;
@@ -78,6 +78,7 @@ export class Pipeline {
     this.reflCam = new THREE.PerspectiveCamera();
     this.reflCam.layers.set(0);
     this.reflPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.04);
+    this.noClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e7);      // cuts nothing. The main pass carries it so that it uses the SAME shader programs as the reflection pass (half as many to compile at load)
     this.reflVP = new THREE.Matrix4();
     this.compScene = new THREE.Scene();
     this.copyMat = fsMaterial(COPY, { tSrc: { value: null } });
@@ -120,6 +121,32 @@ export class Pipeline {
     return true;
   }
 
+  /** compile the shader programs before the first frame, without blocking the page (the driver compiles them in parallel, KHR_parallel_shader_compile).
+   *  Each group is compiled under the very state its pass will use (render target, clipping), so these are the programs the frame asks for. */
+  async precompile(scene, camera, water, sun) {
+    const r = this.renderer, empty = new THREE.Scene(), jobs = []; this.resize();
+    const state = (target, planes) => { r.clippingPlanes = planes; r.setRenderTarget(target); r.render(empty, camera); };
+    // main pass and water reflection (they share programs: both carry one clipping plane)
+    state(this.sceneRT, [this.noClip]); jobs.push(r.compileAsync(scene, camera));
+    // the water surface itself (a large shader), drawn in the composite pass
+    if (water) { if (water.mesh.parent !== this.compScene) this.compScene.add(water.mesh); state(this.compRT, []); jobs.push(r.compileAsync(this.compScene, camera)); }
+    // shadow pass: every shadow caster's depth program, on stand-ins that share the real meshes' geometry. The depth material is set up exactly as three's
+    // shadow pass will set it up (WebGLShadowMap getDepthMaterial), so the program compiled here is the one that pass asks for.
+    if (sun) { const tmp = new THREE.Scene(), seen = new Set(), FLIP = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+      scene.traverse((o) => { const m = o.material; if (!o.isMesh || !o.castShadow || !m || Array.isArray(m)) return;
+        const cut = !!(m.alphaToCoverage || (m.map && m.alphaTest > 0)), g = o.geometry.attributes;
+        const k = (o.customDepthMaterial ? o.customDepthMaterial.uuid : 'std' + (cut ? m.map.uuid : '')) + '|' + m.side + (m.shadowSide ?? '') + '|' + (o.isInstancedMesh ? 'i' : '') + (o.instanceColor ? 'c' : '') + (o.isSkinnedMesh ? 's' : '') + '|' + Object.keys(g).sort().join(',');
+        if (seen.has(k)) return; seen.add(k);
+        const d = o.customDepthMaterial || new THREE.MeshDepthMaterial();
+        d.side = m.shadowSide != null ? m.shadowSide : FLIP[m.side]; d.alphaMap = m.alphaMap; d.alphaTest = m.alphaToCoverage === true ? 0.5 : m.alphaTest; d.map = m.map;
+        let px; if (o.isInstancedMesh) { px = new THREE.InstancedMesh(o.geometry, d, 1); px.instanceColor = o.instanceColor; } else if (o.isSkinnedMesh) { px = new THREE.SkinnedMesh(o.geometry, d); px.bind(o.skeleton, o.bindMatrix); } else px = new THREE.Mesh(o.geometry, d);
+        px.frustumCulled = false; tmp.add(px); });
+      state(this.sceneRT, []); const fog = scene.fog; scene.fog = null;      // (the shadow pass draws with the scene's lights but without its fog)
+      jobs.push(r.compileAsync(tmp, sun.shadow.camera, scene)); scene.fog = fog; }
+    await Promise.all(jobs);
+    r.clippingPlanes = []; r.setRenderTarget(null);
+  }
+
   _pass(mat, target) {
     this.fsMesh.material = mat;
     this.renderer.setRenderTarget(target);
@@ -146,7 +173,7 @@ export class Pipeline {
     r.clippingPlanes = [this.reflPlane];
     r.setRenderTarget(this.reflRT);
     r.render(scene, rc);
-    r.clippingPlanes = [];
+    r.clippingPlanes = [this.noClip];
     frame.onReflection?.(false);
     const autoShadow = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;   // reuse this frame's shadow map
 
@@ -154,6 +181,7 @@ export class Pipeline {
     r.setRenderTarget(this.sceneRT);
     r.render(scene, camera);
     r.shadowMap.autoUpdate = autoShadow;
+    r.clippingPlanes = [];
 
     // ---- water composite ----
     if (water) {

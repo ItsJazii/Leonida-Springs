@@ -7,7 +7,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = [];
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
 await p.goto('http://127.0.0.1:5210/?demo', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 120000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 120000 });
 await p.waitForTimeout(2500);
 await p.evaluate(() => { const g = window.__game; g.state.frozen = true; g.input.onKey('KeyR'); g.input.onKey('KeyT'); });
 let now = 0;

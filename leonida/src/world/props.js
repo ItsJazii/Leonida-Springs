@@ -1,9 +1,9 @@
 // Tripo-made structures (road bridge span, covered dock, dock shelter, stilt boathouse, lakeside hut, pier segment): loaded once, fitted to a size in metres,
 // placed as copies that share geometry and textures. Originals: ../artifacts/tripo_models/<name>/model.glb, game versions made by ../tools/bl/struct_prep.py.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { glb } from './preload.js';
 
-const loader = new GLTFLoader(), cache = {};
+const cache = {};
 // albedo gain per model, set so the material has its real-life reflectance and matches the reference's structures in the same light
 export const ALBEDO = { 'road-bridge': [2.5, 2.5, 2.42], 'covered-dock': [2.3, 2.3, 2.25], 'dock-shelter': [2.1, 2.2, 2.3], 'stilt-boathouse': [2.3, 2.4, 2.5], 'pier-segment': [2.0, 2.05, 2.1], 'lakeside-hut': [2.0, 2.0, 2.0] };
 /** returns { size: Vector3 (model units), make(dims, tint) }. tint multiplies the albedo: Tripo's textures come out much darker than the real material
@@ -11,7 +11,7 @@ export const ALBEDO = { 'road-bridge': [2.5, 2.5, 2.42], 'covered-dock': [2.3, 2
  *  The model is re-centred: x / z centred, y = 0 at its feet.
  *  make({ x, y, z }) fits it to those metres per axis (axes left out take the mean factor of the given ones) and returns a Group to position and turn. */
 export function loadProp(name) {
-  return cache[name] ||= loader.loadAsync(`/models/${name}.glb`).then((g) => {
+  return cache[name] ||= glb(`/models/${name}.glb`).then((g) => {
     const obj = g.scene; obj.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(obj), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
     obj.position.set(-c.x, -b.min.y, -c.z);

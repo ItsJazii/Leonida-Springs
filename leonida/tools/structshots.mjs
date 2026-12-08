@@ -7,7 +7,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = [];
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo && window.__game.spots, null, { timeout: 120000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded && window.__game.spots, null, { timeout: 120000 });
 await p.waitForTimeout(2500);
 const views = await p.evaluate((hour) => { const g = window.__game, S = g.spots, P = g.PLACES, V = [];
   if (hour !== 'day') g.time.apply(hour);

@@ -7,7 +7,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
 await p.goto('http://127.0.0.1:5210/?demo', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 120000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 120000 });
 await p.waitForTimeout(2500);
 await p.evaluate((s) => { const g = window.__game; g.state.frozen = true; g.input.onKey('KeyR'); g.input.onKey('KeyT'); g.warp(s); const u = g.water.uniforms; window.__w0 = { turb: u.uTurb.value, absorb: u.uAbsorb.value.toArray(), scatter: u.uScatter.value.toArray() }; }, +sec);
 for (let i = 0; i < vars.length; i++) {

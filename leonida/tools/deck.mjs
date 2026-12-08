@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test';
 const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 const p = await b.newPage({ viewport: { width: 800, height: 450 } });
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 180000 });
 const out = await p.evaluate(() => {
   const g = window.__game, T = g.THREE, boat = g.boat; g.state.frozen = true;
   boat.group.position.set(0, 0, 0); boat.group.rotation.set(0, 0, 0); boat.tilt.rotation.set(0, 0, 0); boat.tilt.position.set(0, 0, 0); boat.group.updateMatrixWorld(true);

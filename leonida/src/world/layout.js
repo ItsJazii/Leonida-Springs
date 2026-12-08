@@ -281,3 +281,27 @@ export function hutSpots() {
   const tx = PLACES.tower.x - 30, a = 52 * Math.PI / 180, s0 = shore(112, 92, Math.cos(a), Math.sin(a));
   return [[tx, shore(tx, 120, 0, 1)[1] + 10, Math.PI / 2], [s0[0] + Math.cos(a) * 13, s0[1] + Math.sin(a) * 13, Math.atan2(-Math.cos(a), -Math.sin(a))]];
 }
+
+/** which kind of country a point is in: decides the tree mix, the ground cover and the eelgrass there */
+export function zoneOf(x, z) {
+  if (lawnMask(x, z) > 0.25) return 'park';
+  for (let i = 0; i < ISLES.length; i++) { const s = ISLES[i]; if (Math.hypot(x - s[0], z - s[1]) < s[2] + 6) return i ? 'swamp' : 'pines'; }   // pine island; mossy tree islands
+  if (z > 925) return 'marsh';                                           // road bridge, open marsh river, power line
+  if (z > 300) {                                                         // the river running south
+    if (z < 380 && x > -10) return 'pines';                              // scattered trees and savanna behind the lawn bank
+    if (z > 436 && z < 524 && x > -8) return 'swamp';                    // the stilt gazebo stands among mossy cypress
+    if (z > 640 && z < 840) return x > -40 ? 'swamp' : 'mixed';          // wide reach with tree islands; mossy cypress point on the left
+    return 'forest';                                                     // tree-walled channel
+  }
+  const q = preInv(x, z);
+  if (q[0] < 14 && q[1] < 60) {                                          // the stretch before the cove mouth, in its own (v1) frame
+    if (q[0] < -118 && q[1] < 40) return q[1] < -50 ? 'oakrun' : q[0] > -142 ? 'cove' : 'mixed';     // oak run, the flats, oaks along the algae channel
+    if (q[1] > -34 && q[1] <= 26) return q[1] > 4 - (q[0] + 60) * 0.12 ? 'forest' : 'cove';              // the cove: herb bank on its left, oaks on its right
+    return q[1] > 26 ? 'cove' : 'forest';
+  }
+  if (x < -112) return z > 200 ? 'pines' : 'mixed';                      // west bank of the long reach; savanna at the far end of the basin
+  if (z > 205 && x < -20) return 'pines';                                // south shore of the basin
+  if (x > 28 && z > 150) return 'park';                                  // palm grove along the lagoon's south shore, the palm point
+  if (x > 40) return z < 36 && x < 112 ? 'cove' : 'park';                // low grassy point by the cove mouth; palm grove behind the cabins
+  return 'forest';                                                       // the island
+}

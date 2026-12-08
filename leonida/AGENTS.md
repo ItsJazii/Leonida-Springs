@@ -130,6 +130,27 @@ Playable Three.js recreation of the Florida-spring boat footage in `../reference
   reading low whatever the scene (7-48 fps was seen that way). Compare inside ONE session instead
   (`node tools/abfps.mjs "<x> <z> <yaw>" "<js A>" "<js B>"`).
 
+## Load time (v10): 44 s -> about 20 s, same pixels
+- Measure: `node tools/boottime.mjs [port]` (prints the game's own `[load]` line: milliseconds per stage, the first frames, shader programs compiled ahead).
+  `node tools/bootprof.mjs` = CPU profile of the load by function; `node tools/texprof.mjs` = texture uploads by size; `node tools/loadshot.mjs <tag>` = the loading screen.
+  `G.goTo` existing does NOT mean the game is loaded: tools wait for `window.__game.loaded` (set after the fourth frame).
+- Loading screen: plain HTML + CSS in `index.html`, so it shows before any script runs. The bar is a CSS transition on `transform`, which keeps moving while the
+  main thread is busy; its duration is the last load's time on this machine (`localStorage['leonida.load']`). `stage(text)` in `main.js` names the step.
+- Where the 44 s went, and what was done (every step checked with `still.mjs` + `stilldiff.py`: max 0):
+  1. First frame 21 s: three compiled ~80 shader programs synchronously. Now `pipe.precompile()` compiles them before the first frame with
+     `renderer.compileAsync` (the driver works in parallel, the page stays live), one group per pass under that pass's own state: main + reflection
+     (they share programs now: the main pass carries a clipping plane that cuts nothing, `noClip`), the water composite, and the shadow pass (stand-in meshes
+     with the depth material set up as `WebGLShadowMap.getDepthMaterial` does). 52 programs, 47 ready ahead.
+     `shadowMap.type` must be `PCFShadowMap`: three r184 swaps `PCFSoftShadowMap` for it on the first frame, which made every precompiled program useless.
+  2. Scatter loops on the main thread 9 s: minimap pixels, ground cover and eelgrass now run in three workers from the first moment
+     (`src/world/scatter.js` holds the loops, moved verbatim with their seeds; `scatter.worker.js`; the same functions run on the main thread if a worker fails).
+     Items come back as Float64Array (not Float32: the instance matrices must come out bit-identical). `zoneOf` moved to `layout.js` for this.
+  3. Models loaded one stage at a time: `src/world/preload.js` starts all 24 GLB loads when the page opens; call sites ask `glb(url)`.
+- What is left (about 20 s): first frame ~8 s, of which ~6 s is sending textures to the graphics card (34 uploads of 4096 x 4096 from the Tripo models are 4.4 s),
+  terrain 2.5 s, vegetation 2.4 s, sky 1.5-3 s, shader wait 1.8 s. Tried and dropped: uploading textures during the shader wait (it also uploaded textures the
+  first frame never needs, and came out slower). Smaller textures or GPU-compressed ones would cut it, but they change pixels: not without the user's say-so.
+- While the user has the game open in a browser, every edit under `src/` reloads their tab, which then loads for 20 s on the same GPU: wait ~40 s before timing.
+
 ## Time of day
 - `src/world/timeofday.js`: `TIMES` = day / golden / dusk / night (sun or moon direction, colour, strength, sky gradient, cloud colour, haze, water light, grade
   multipliers, boat lamp). `g.time.apply('night')`, key `L`, the pill above the tips, or `?tod=golden` in the URL.

@@ -75,7 +75,7 @@ page.on('console', (m) => { const t = m.text(); if (!/GPU stall|vite/.test(t)) l
 page.on('pageerror', (e) => log.push('[pageerror] ' + e.message));
 const t0 = Date.now();
 await page.goto(url, { waitUntil: 'domcontentloaded' });
-await page.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 180000 }).catch(() => log.push('TIMEOUT waiting for boot'));
+await page.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 180000 }).catch(() => log.push('TIMEOUT waiting for boot'));
 await page.evaluate(() => window.__game.ready);
 console.log('boot', ((Date.now() - t0) / 1000).toFixed(1) + 's');
 for (const n of names) {

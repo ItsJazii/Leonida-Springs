@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { waterSDF, terrainHeight, ROUTE_PTS, SOLIDS, CEILINGS, ISLES, BRIDGE, RUN_ROT_Y, PRE_ROT_Y, runT, preT, rng, PLACES, ROUTE_LEN } from './layout.js';
 import { Timber, WOOD, PALE, DARK } from './timber.js';
 import { loadProp } from './props.js';
+import { glb } from './preload.js';
 
 export async function install(G) {
   const root = new THREE.Group(); root.name = 'loop'; G.scene.add(root);
@@ -177,7 +178,7 @@ export async function install(G) {
   // --- pontoon tour boats coming up the river the other way (Tripo model, task 8c0cbe81). In the reference one passes close alongside at 244-248 s
   //     and another is met at 292-296 s; G.tourClock (reset when the reference run starts) keeps those meetings on time. ---
   const tours = G.tourBoats = [0, 1].map(() => { const t = new THREE.Group(), m = new THREE.Group(); t.add(m); root.add(t); return t; }); G.tourBoat = tours[0];
-  new GLTFLoader().loadAsync('/models/pontoon.glb').then((g) => {
+  glb('/models/pontoon.glb').then((g) => {
     const m = g.scene; m.rotation.y = Math.PI;                                   // model bow points -z
     let bb = new THREE.Box3().setFromObject(m); m.scale.setScalar(9.5 / (bb.max.z - bb.min.z)); bb = new THREE.Box3().setFromObject(m);
     m.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y - 0.3, -(bb.min.z + bb.max.z) / 2);

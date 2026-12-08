@@ -6,7 +6,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo && window.__game.time, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded && window.__game.time, null, { timeout: 180000 });
 await p.waitForTimeout(2500);
 const out = await p.evaluate(async ([x, z, yaw, js]) => { const g = window.__game, r = g.pipe.renderer, T = {}, N = {}, tri = {};
   if (js) new Function('g', js)(g);

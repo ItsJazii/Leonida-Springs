@@ -4,7 +4,7 @@ const [where, ...vars] = process.argv.slice(2); const [x, z, yaw] = where.split(
 const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo && window.__game.time, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded && window.__game.time, null, { timeout: 180000 });
 await p.evaluate(([x, z, yaw]) => { const g = window.__game; g.goTo({ x, z, yaw, speed: 6 }); g.warp(1); }, [x, z, yaw]);
 await p.waitForTimeout(3000);
 for (let round = 0; round < 2; round++) for (const js of vars.length ? vars : ['']) {

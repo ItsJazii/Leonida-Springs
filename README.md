@@ -70,6 +70,7 @@ The whole thing was built by an AI coding agent (Devin on Fable 5.2) working fro
 - **Leaf colour fitted to numbers.** Leaves were tuned to match colour statistics measured on the footage, but those "leaf" pixels included bright sky showing through the crowns. Every tree drifted to pale grey. The fix was a new leaf lighting model judged by eye in side-by-side crops, with the numbers kept only as a sanity check.
 - **Flat forest pictures.** Gaps in the forest were first closed with flat pictures of trees behind the bank. They read as walls from the boat. They were all removed; the forest is closed by real young trees, palms and bushes.
 - **Black shade.** Nothing bounced light up from the ground and water, so the underside of the bridge and the shaded side of huts came out black. The ambient light now includes that bounce, and the Tripo textures were brought up to the brightness of real concrete and weathered wood, measured against the footage.
+- **A 44-second blank screen.** Loading froze on the first frame while the browser compiled about 80 shaders one after another. They are now compiled in the background before the first frame, the plant scattering and the minimap run on other CPU cores, and every model starts loading at once. Loading takes about 20 seconds behind a loading screen, and the frames are identical to the pixel.
 - **Frame rate without cutting quality.** Speed came only from not drawing what cannot be seen (plants behind the camera, shadows that cannot reach the view). Each change was checked by comparing frames pixel by pixel before and after, along the whole route (`leonida/tools/sweep.mjs`, `still.mjs`).
 
 ## What still differs from the footage
@@ -114,6 +115,7 @@ Run these from `leonida/` with the dev server up.
 | `node tools/budget.mjs "<x> <z> <yaw>"` | Triangles and draw calls by kind of object |
 | `node tools/sweep.mjs` | Checks along the route that culling changes no pixel |
 | `node tools/assets.mjs` | Which files in `public/` the game loads |
+| `node tools/boottime.mjs` | How long the load takes, stage by stage |
 
 ## Credits and licences
 

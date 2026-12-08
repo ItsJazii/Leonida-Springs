@@ -9,7 +9,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1560, height: 878 } });
 p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 300))); p.on('console', (m) => { if (m.type() === 'error') console.log('console error', m.text().slice(0, 300)); });
 await p.goto('http://127.0.0.1:5210/?shoot', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 180000 });
 await p.evaluate(() => window.__game.ready);
 fs.mkdirSync(`shots/${tag}`, { recursive: true });
 for (const [name, v] of Object.entries(VIEWS)) {

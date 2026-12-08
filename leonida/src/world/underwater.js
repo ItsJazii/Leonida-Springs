@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { waterSDF, terrainHeight, ROUTE_PTS, WORLD, VENTS, rng, fbm, meadow, ventMask, algaeCoverage, preT, farFromWater } from './layout.js';
 import { Chunks } from './groundcover.js';
+import { glb } from './preload.js';
 import { zoneOf } from './vegetation.js';
 
 /** a rosette of strap blades: they rise from one root, then lie over and trail down-current (+z of the instance) */
@@ -52,23 +53,13 @@ export async function install(G) {
     mid: new Chunks(scene, eelGeometry(2, { blades: 10, L0: 0.6, L1: 1.15, w: 0.03 }), eelMat, { cell: 44, far: 76, layer: 1 }),
     long: new Chunks(scene, eelGeometry(3, { blades: 14, L0: 1.0, L1: 1.9, w: 0.036, rise: 0.32 }), eelMat, { cell: 44, far: 96, layer: 1 }),
   };
-  for (let i = 0; i < 640000; i++) {
-    const x = rnd(WORLD.minX + 10, WORLD.maxX - 10), z = rnd(WORLD.minZ + 20, WORLD.maxZ - 10); if (farFromWater(x, z, 2)) continue; const d = waterSDF(x, z);
-    if (d > -1.2) continue;
-    const y = bed(x, z); if (y > -0.6) continue;
-    const md = meadow(x, z), vm = ventMask(x, z); if (vm > 0.25) continue;
-    const zn = zoneOf(x, z); if ((zn === 'cove' || zn === 'forest') && R() < 0.65) continue;          // the cove is algae water, not meadow
-    if (algaeCoverage(x, z) > 0.5 && R() < 0.7) continue;
-    const yaw = tangent(x, z) + rnd(-0.35, 0.35), k = R(), dep = Math.min(1, -y / 1.6);
-    const tint = [rnd(0.8, 1.1), rnd(0.85, 1.1), rnd(0.75, 1.0)];
-    if (md > 0.55) { if (k < 0.5) eel.long.add(x, y - 0.03, z, yaw, rnd(1.0, 1.6), rnd(0.8, 1.3) * dep, tint); else if (k < 0.85) eel.mid.add(x, y - 0.03, z, yaw, rnd(1.0, 1.6), rnd(0.8, 1.2) * dep, tint); }
-    else if (md > 0.12) { if (k < md) eel.mid.add(x, y - 0.03, z, yaw, rnd(1.0, 1.5), rnd(0.8, 1.2) * dep, tint); else if (k < md * 1.8) eel.small.add(x, y - 0.03, z, yaw, rnd(1.0, 1.6), 1, tint); }
-    else if (k < 0.45) eel.small.add(x, y - 0.03, z, yaw, rnd(0.9, 1.7), 1, tint);          // lone rosettes on the open sand
-  }
+  // the rosettes are placed by scatter.js (in a background worker): [x, y, z, yaw, sx, sy, r, g, b, 0] each. It used this module's random sequence: move ours on by as many draws.
+  { const res = await G.jobs.eel; for (let i = 0; i < res.calls; i++) R();
+    for (const k in res.sets) { const a = res.sets[k], C = eel[k]; for (let i = 0; i < a.length; i += 10) C.add(a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4], a[i + 5], [a[i + 6], a[i + 7], a[i + 8]]); } }
   const eelCount = Object.fromEntries(Object.entries(eel).map(([k, v]) => [k, v.build()]));
 
   // ---------------- 2. rocks, rubble, sunken wood ----------------
-  const loader = new GLTFLoader(), load = (n) => loader.loadAsync(`/models/env/${n}.glb`).catch((e) => { console.warn('missing env model', n, e.message); return null; });
+  const load = (n) => glb(`/models/env/${n}.glb`).catch((e) => { console.warn('missing env model', n, e.message); return null; });
   const [rockSet, logG, branchG, rub2, rub3, turtleG, bassG, manateeG] = await Promise.all([load('rock_moss_set_01'), load('dead_tree_trunk'), load('dry_branches_medium_01'), load('coast_land_rocks_02'), load('coast_land_rocks_03'),
     load('turtle_lo'), load('bass_lo'), load('manatee_lo')]);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3(), eu = new THREE.Euler();

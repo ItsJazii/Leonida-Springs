@@ -1,4 +1,5 @@
 // Player skiff: Tripo hull + outboard + rigged driver, simple planing-hull handling.
+import { glb } from '../world/preload.js';
 import * as THREE from 'three';
 import { PLACES, collide } from '../world/layout.js';
 
@@ -19,7 +20,7 @@ export class Boat {
 
   async load(loader) {
     const [hullG, motorG, driverG] = await Promise.all([
-      loader.loadAsync('/models/boat-hull.glb'), loader.loadAsync('/models/outboard-motor.glb'), loader.loadAsync('/models/driver-anim.glb')]);
+      glb('/models/boat-hull.glb'), glb('/models/outboard-motor.glb'), glb('/models/driver-anim.glb')]);
     const fit = (obj, axis, size) => {
       const b = new THREE.Box3().setFromObject(obj), s = b.getSize(new THREE.Vector3());
       obj.scale.multiplyScalar(size / s[axis]); obj.updateMatrixWorld(true);

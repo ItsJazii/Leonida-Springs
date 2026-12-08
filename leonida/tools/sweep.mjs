@@ -7,7 +7,7 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '-
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = [];
 p.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); p.on('console', (m) => { if (m.type() === 'error' || /bucket full/.test(m.text())) errs.push(m.text().slice(0, 200)); });
 await p.goto('http://127.0.0.1:5210/?demo', { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__game && window.__game.goTo && window.__game.time && window.__game.flora, null, { timeout: 180000 });
+await p.waitForFunction(() => window.__game && window.__game.loaded && window.__game.time && window.__game.flora, null, { timeout: 180000 });
 await p.waitForTimeout(3000);
 const pts = await p.evaluate(async ([stepM, hour]) => { const g = window.__game; if (hour !== 'day') g.time.apply(hour); g.state.frozen = true; g.input.onKey('KeyR'); g.input.onKey('KeyT');
   const out = []; let last = null;                         // the boat's own track: run the autopilot and note where it is every stepM metres
